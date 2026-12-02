@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Kalkulator Jualan</title>
+<meta name="theme-color" content="#0c0c10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kalkulator Jualan">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<style>
+  :root{ --bg:#0c0c10; --card:#15151c; --line:#262633; --gold:#c9a45c; --gold-dim:#8a713f; --ink:#f2efe6; --muted:#9a97a8; --green:#4ade80; --amber:#fbbf24; --red:#ff6b6b; }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding:18px 14px 118px; }
+  .wrap{ max-width:560px; margin:0 auto; }
+
+  /* ===== Header brand ===== */
+  .brand{ display:flex; align-items:center; gap:13px; margin:4px 2px 20px; }
+  .brand .mark{ width:48px; height:48px; border-radius:13px; background:linear-gradient(160deg,#e8cd8d,#b08d4f); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .brand h1{ font-size:21px; margin:0; letter-spacing:.14em; font-weight:800; }
+  .brand .tag{ color:var(--muted); font-size:12.5px; margin-top:2px; letter-spacing:.02em; }
+  .badge{ margin-left:auto; flex:0 0 auto; font-size:11px; font-weight:800; letter-spacing:.12em; padding:6px 11px; border-radius:999px; border:1px solid var(--gold-dim); color:var(--gold); }
+  .badge.pro{ background:var(--gold); color:#171208; border-color:var(--gold); }
+
+  /* ===== Kartu & seksi ===== */
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin-bottom:14px; }
+  .sec{ display:flex; align-items:baseline; gap:9px; margin:0 0 14px; }
+  .sec .no{ color:var(--gold); font-size:12px; font-weight:800; letter-spacing:.15em; }
+  .sec .tt{ font-size:13px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; }
+  .sec .ln{ flex:1; height:1px; background:var(--line); transform:translateY(-3px); }
+  label{ display:block; font-size:12.5px; color:var(--muted); margin:13px 0 6px; letter-spacing:.02em; }
+  label:first-of-type{ margin-top:0; }
+  input[type=number], input[type=text], select{ width:100%; background:#1c1c26; border:1px solid var(--line); color:var(--ink); border-radius:11px; padding:12px 13px; font-size:16px; outline:none; }
+  input:focus, select:focus{ border-color:var(--gold-dim); }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .grid2 label{ margin-top:0; }
+  input[type=range]{ width:100%; accent-color:var(--gold); margin:4px 0 0; }
+  button{ background:var(--gold); color:#171208; border:none; border-radius:11px; padding:13px 16px; font-size:15px; font-weight:800; cursor:pointer; width:100%; letter-spacing:.02em; }
+  button.ghost{ background:transparent; color:var(--gold); border:1px solid var(--gold-dim); }
+  button:active{ transform:scale(.985); }
+
+  /* ===== Chips platform ===== */
+  .chips{ display:flex; gap:8px; overflow-x:auto; padding:2px 0 6px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar{ display:none; }
+  .chip{ flex:0 0 auto; padding:9px 15px; border-radius:999px; border:1px solid var(--line); background:#1c1c26; color:var(--muted); font-size:13.5px; font-weight:700; cursor:pointer; width:auto; }
+  .chip.on{ background:var(--gold); border-color:var(--gold); color:#171208; }
+
+  /* ===== Hasil ===== */
+  .big{ font-size:34px; font-weight:800; color:var(--gold); letter-spacing:.01em; line-height:1.1; }
+  .cap{ font-size:12px; color:var(--muted); letter-spacing:.14em; text-transform:uppercase; margin-bottom:5px; }
+  .rowline{ display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed #23232f; font-size:14.5px; }
+  .rowline:last-child{ border-bottom:none; }
+  .rowline span:first-child{ color:var(--muted); }
+  .ok{ color:var(--green); } .warn{ color:var(--amber); } .bad{ color:var(--red); }
+  .bar{ display:flex; height:12px; border-radius:6px; overflow:hidden; margin:12px 0 8px; background:#1c1c26; }
+  .bar div{ height:100%; }
+  .legend{ display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; color:var(--muted); }
+  .legend b{ display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:5px; }
+  table{ width:100%; border-collapse:collapse; font-size:14px; }
+  td, th{ padding:8px 4px; border-bottom:1px solid #1e1e2a; text-align:right; }
+  td:first-child, th:first-child{ text-align:left; color:var(--muted); }
+  th{ color:var(--muted); font-weight:600; font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
+  tr.hl td{ color:var(--gold); font-weight:700; }
+  .scen{ border:1px solid var(--line); border-radius:13px; padding:12px 14px; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; background:#1a1a23; }
+  .scen small{ color:var(--muted); display:block; margin-top:2px; }
+  .scen .acts{ display:flex; gap:7px; flex:0 0 auto; margin-left:10px; }
+  .scen button{ width:auto; padding:8px 13px; font-size:13px; }
+  .mesin{ font-size:24px; font-weight:800; letter-spacing:.06em; color:var(--ink); }
+
+  /* ===== Bar nempel bawah ===== */
+  .sticky{ position:fixed; left:0; right:0; bottom:0; background:rgba(13,13,18,.97); border-top:1px solid var(--gold-dim); padding:11px 18px calc(11px + env(safe-area-inset-bottom)); display:flex; justify-content:space-between; align-items:center; max-width:560px; margin:0 auto; }
+  .sticky .cap{ margin-bottom:2px; }
+  .sticky .val{ font-size:21px; font-weight:800; color:var(--gold); line-height:1.15; }
+  .sticky .val2{ font-size:16px; font-weight:800; line-height:1.15; }
+  .sticky .r{ text-align:right; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <div class="mark">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="5" y="2.5" width="14" height="19" rx="2.5" stroke="#171208" stroke-width="1.8"/><rect x="8" y="5.5" width="8" height="3.6" rx="1" fill="#171208"/><circle cx="9" cy="13" r="1.25" fill="#171208"/><circle cx="12" cy="13" r="1.25" fill="#171208"/><circle cx="15" cy="13" r="1.25" fill="#171208"/><circle cx="9" cy="16.6" r="1.25" fill="#171208"/><circle cx="12" cy="16.6" r="1.25" fill="#171208"/><circle cx="15" cy="16.6" r="1.25" fill="#171208"/></svg>
+    </div>
+    <div>
+      <h1>KALKULATOR JUALAN</h1>
+      <div class="tag">Harga aman &amp; margin bersih, tanpa nebak.</div>
+    </div>
+    <div class="badge" id="headerBadge">GRATIS</div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><span class="no">01</span><span class="tt">Produk &amp; Biaya</span><span class="ln"></span></div>
+    <label>Nama produk</label>
+    <input type="text" id="nama" placeholder="cth: Kemeja flanel pria">
+    <label>Platform jualan</label>
+    <div class="chips" id="presetChips"></div>
+    <div class="grid2">
+      <div><label>Modal / HPP (Rp)</label><input type="number" id="modal" value="85000" min="0"></div>
+      <div><label>Packing (Rp)</label><input type="number" id="packing" value="3000" min="0"></div>
+      <div><label>Ongkir ditanggung seller (Rp)</label><input type="number" id="ongkir" value="5000" min="0"></div>
+      <div><label>Biaya lain (Rp)</label><input type="number" id="lain" value="0" min="0"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><span class="no">02</span><span class="tt">Potongan Platform</span><span class="ln"></span></div>
+    <div class="grid2">
+      <div><label>Fee platform (%)</label><input type="number" id="fee" value="6" step="0.1" min="0"></div>
+      <div><label>Komisi affiliate (%)</label><input type="number" id="aff" value="0" step="0.1" min="0"></div>
+    </div>
+    <label>Biaya iklan</label>
+    <div class="grid2">
+      <select id="adsMode"><option value="pct">% dari harga jual</option><option value="fix">Rp tetap / pcs</option></select>
+      <input type="number" id="adsVal" value="10" step="0.1" min="0">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><span class="no">03</span><span class="tt">Target &amp; Hasil</span><span class="ln"></span></div>
+    <label>Target margin bersih: <b id="marginLabel" style="color:var(--gold)">20%</b></label>
+    <input type="range" id="margin" min="1" max="60" value="20">
+    <div style="height:14px"></div>
+    <div class="cap">Harga jual yang disarankan</div>
+    <div class="big" id="hargaCantik">Rp0</div>
+    <div id="hargaDetail" style="color:var(--muted); font-size:13px; margin-top:5px"></div>
+    <div style="height:8px"></div>
+    <div class="rowline"><span>Harga impas (minimum)</span><b id="hargaMin">Rp0</b></div>
+    <div class="rowline"><span>Untung bersih / pcs</span><b id="untung">Rp0</b></div>
+    <div style="height:12px"></div>
+    <div id="rincian"></div>
+    <div class="cap" style="margin-top:16px">Uang kamu pergi ke mana</div>
+    <div class="bar" id="bar"></div>
+    <div class="legend" id="legend"></div>
+    <div style="height:14px"></div>
+    <button class="ghost" id="btnSalin">Salin Ringkasan Hasil</button>
+  </div>
+
+  <div class="card">
+    <div class="sec"><span class="no">04</span><span class="tt">Uji Harga Sendiri</span><span class="ln"></span></div>
+    <label>Harga yang mau kamu pasang (Rp)</label>
+    <input type="number" id="cekHarga" placeholder="cth: 120000">
+    <div id="cekHasil" style="margin-top:10px; font-size:15px"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><span class="no">05</span><span class="tt">Tabel Margin</span><span class="ln"></span></div>
+    <table><thead><tr><th>Margin</th><th>Harga jual</th><th>Untung/pcs</th></tr></thead><tbody id="tabel"></tbody></table>
+  </div>
+
+  <div class="card" id="kartuPro">
+    <div class="sec"><span class="no">06</span><span class="tt">Aktivasi Pro</span><span class="ln"></span></div>
+    <div id="proStatus"></div>
+    <div id="proForm">
+      <label>Kode Mesin HP ini — kasih ke penjual buat dapet Kode Aktivasi</label>
+      <div class="mesin" id="kodeMesin">KJ-....-....</div>
+      <label>Kode Aktivasi</label>
+      <input type="text" id="inputAktivasi" placeholder="XXXX-XXXX-XXXX" style="text-transform:uppercase">
+      <div style="height:11px"></div>
+      <button id="btnAktivasi">Aktifkan Pro</button>
+      <div style="color:var(--muted); font-size:12.5px; margin-top:9px">Versi gratis: simpan maks 3 skenario. Pro: tanpa batas, sekali aktivasi buat HP ini selamanya.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><span class="no">07</span><span class="tt">Skenario Tersimpan</span><span class="ln"></span></div>
+    <button id="simpan">Simpan Skenario Ini</button>
+    <div style="height:13px"></div>
+    <div id="daftar"></div>
+  </div>
+
+</div>
+
+<div class="sticky">
+  <div><div class="cap">Harga aman</div><div class="val" id="stickyHarga">Rp0</div></div>
+  <div class="r"><div class="cap">Untung bersih</div><div class="val2" id="stickyUntung">Rp0</div></div>
+</div>
+
+<script>
+// === License module (sama persis dengan generator penjual) ===
+var KJ_SECRET = [97,96,7,122,120,101,7,24,26,24,28,7,104,107,126,107,120,107,7,122,120,107,100,107].map(function(c){ return String.fromCharCode(c ^ 0x2A); }).join('');
+var KJ_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function kjSha256(ascii) {
+  function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+  var maxWord = Math.pow(2, 32), result = '';
+  var words = [], asciiBitLength = ascii.length * 8;
+  var hash = kjSha256.h = kjSha256.h || [], k = kjSha256.k = kjSha256.k || [];
+  var primeCounter = k.length, isComposite = {};
+  for (var candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (var i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+      k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+    }
+  }
+  ascii += '\x80';
+  while (ascii.length % 64 - 56) ascii += '\x00';
+  for (var i = 0; i < ascii.length; i++) {
+    var j = ascii.charCodeAt(i);
+    if (j >> 8) throw new Error('ASCII only');
+    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+  }
+  words[words.length] = ((asciiBitLength / maxWord) | 0);
+  words[words.length] = asciiBitLength;
+  for (var j = 0; j < words.length;) {
+    var w = words.slice(j, j += 16), oldHash = hash;
+    hash = hash.slice(0, 8);
+    for (var i = 0; i < 64; i++) {
+      var w15 = w[i - 15], w2 = w[i - 2];
+      var a = hash[0], e = hash[4];
+      var temp1 = hash[7]
+        + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25))
+        + ((e & hash[5]) ^ ((~e) & hash[6]))
+        + k[i]
+        + (w[i] = (i < 16) ? w[i] : (
+            w[i - 16]
+            + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3))
+            + w[i - 7]
+            + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))
+          ) | 0);
+      var temp2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22))
+        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(temp1 + temp2) | 0].concat(hash);
+      hash[4] = (hash[4] + temp1) | 0;
+    }
+    for (var i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (var i = 0; i < 8; i++) {
+    for (var j = 3; j + 1; j--) {
+      var b = (hash[i] >> (j * 8)) & 255;
+      result += ((b < 16) ? '0' : '') + b.toString(16);
+    }
+  }
+  return result;
+}
+function kjNormMesin(raw) { return (raw || '').toString().toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function kjKodeMesin(androidId) {
+  var clean = kjNormMesin(androidId);
+  if (clean.length < 8) clean = kjSha256('KJ-DEV-' + clean).toUpperCase();
+  var core = clean.substring(0, 8);
+  return 'KJ-' + core.substring(0, 4) + '-' + core.substring(4, 8);
+}
+function kjKodeAktivasi(kodeMesin) {
+  var hex = kjSha256(KJ_SECRET + ':' + kjNormMesin(kodeMesin));
+  var out = '';
+  for (var i = 0; i < 12; i++) {
+    var v = parseInt(hex.substr(i * 2, 2), 16);
+    out += KJ_ALPHABET[v % KJ_ALPHABET.length];
+    if (i === 3 || i === 7) out += '-';
+  }
+  return out;
+}
+function kjValidasi(kodeMesin, kodeInput) {
+  return kjKodeAktivasi(kodeMesin) === (kodeInput || '').toString().toUpperCase().replace(/\s/g, '');
+}
+// === Status lisensi perangkat ini ===
+var KJ_MESIN = (function(){
+  var id = '';
+  try { if (window.AndroidBridge && AndroidBridge.getDeviceId) id = AndroidBridge.getDeviceId(); } catch(e) {}
+  if (!id) {
+    id = localStorage.getItem('kj_device_fallback');
+    if (!id) {
+      id = 'dev' + Math.random().toString(16).slice(2) + Date.now().toString(16);
+      localStorage.setItem('kj_device_fallback', id);
+    }
+  }
+  return kjKodeMesin(id);
+})();
+var KJ_PRO = kjValidasi(KJ_MESIN, localStorage.getItem('kj_aktivasi') || '');
+var KJ_BATAS_GRATIS = 3;
+// === Kalkulator ===
+var PRESETS = [
+  { nama: 'TikTok Shop', fee: 6, admin: 0 },
+  { nama: 'Shopee', fee: 8, admin: 0 },
+  { nama: 'Tokopedia', fee: 6.5, admin: 0 },
+  { nama: 'Lazada', fee: 6, admin: 0 },
+  { nama: 'Offline / WA', fee: 0, admin: 0 },
+  { nama: 'Kustom', fee: 6, admin: 0 }
+];
+var presetAktif = 0;
+var $ = function(id){ return document.getElementById(id); };
+var num = function(id){ var v = parseFloat($(id).value); return isNaN(v) ? 0 : v; };
+var rp = function(n){ return 'Rp' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+var cantik = function(n){ if (n <= 0) return 0; if (n < 10000) return Math.ceil(n / 500) * 500 - 100; return Math.ceil(n / 1000) * 1000 - 100; };
+var COLORS = { biaya: '#c9a45c', platform: '#7dd3fc', iklan: '#f472b6', untung: '#4ade80' };
+var lastCalc = null;
+
+function renderChips(){
+  var box = $('presetChips'); box.innerHTML = '';
+  PRESETS.forEach(function(p, i){
+    var b = document.createElement('button');
+    b.className = 'chip' + (i === presetAktif ? ' on' : '');
+    b.textContent = p.nama;
+    b.onclick = function(){
+      presetAktif = i;
+      if (p.nama !== 'Kustom') { $('fee').value = p.fee + p.admin; }
+      renderChips(); hitung();
+    };
+    box.appendChild(b);
+  });
+}
+function inputs(){
+  return { nama: $('nama').value.trim(), preset: presetAktif, modal: num('modal'), packing: num('packing'), ongkir: num('ongkir'), lain: num('lain'), fee: num('fee'), aff: num('aff'), adsMode: $('adsMode').value, adsVal: num('adsVal'), margin: num('margin') };
+}
+function calc(inp, marginPct){
+  var biaya = inp.modal + inp.packing + inp.ongkir + inp.lain;
+  var potPct = inp.fee + inp.aff + (inp.adsMode === 'pct' ? inp.adsVal : 0);
+  var adsFix = inp.adsMode === 'fix' ? inp.adsVal : 0;
+  var denom = 1 - potPct / 100 - marginPct / 100;
+  var denomMin = 1 - potPct / 100;
+  var harga = denom > 0 ? (biaya + adsFix) / denom : 0;
+  var hargaMin = denomMin > 0 ? (biaya + adsFix) / denomMin : 0;
+  return { biaya: biaya, potPct: potPct, adsFix: adsFix, harga: harga, hargaMin: hargaMin };
+}
+function atPrice(inp, price){
+  var c = calc(inp, inp.margin);
+  var feeRp = price * inp.fee / 100, affRp = price * inp.aff / 100;
+  var adsRp = inp.adsMode === 'pct' ? price * inp.adsVal / 100 : inp.adsVal;
+  var untung = price - c.biaya - feeRp - affRp - adsRp;
+  return { untung: untung, marginAktual: price > 0 ? untung / price * 100 : 0, feeRp: feeRp, affRp: affRp, adsRp: adsRp, biaya: c.biaya };
+}
+function hitung(){
+  var inp = inputs();
+  $('marginLabel').textContent = inp.margin + '%';
+  var c = calc(inp, inp.margin);
+  var beauty = cantik(c.harga);
+  var at = atPrice(inp, beauty);
+  lastCalc = { inp: inp, c: c, beauty: beauty, at: at };
+  $('hargaCantik').textContent = rp(beauty);
+  $('hargaDetail').textContent = 'Harga pas hitungan: ' + rp(c.harga) + ' — dibulatkan jadi harga cantik biar enak dilihat pembeli.';
+  $('hargaMin').textContent = rp(c.hargaMin);
+  $('untung').innerHTML = '<span class="' + (at.untung >= 0 ? 'ok' : 'bad') + '">' + rp(at.untung) + ' (' + at.marginAktual.toFixed(1).replace('.', ',') + '%)</span>';
+  $('stickyHarga').textContent = rp(beauty);
+  var su = $('stickyUntung');
+  su.textContent = rp(at.untung);
+  su.style.color = at.untung >= 0 ? 'var(--green)' : 'var(--red)';
+  var parts = [
+    ['Biaya produk & kirim', at.biaya, COLORS.biaya, 'Biaya'],
+    ['Fee platform + affiliate', at.feeRp + at.affRp, COLORS.platform, 'Platform'],
+    ['Iklan', at.adsRp, COLORS.iklan, 'Iklan'],
+    ['Untung bersih', Math.max(at.untung, 0), COLORS.untung, 'Untung']
+  ];
+  $('rincian').innerHTML = parts.map(function(p){ return '<div class="rowline"><span>' + p[0] + '</span><b>' + rp(p[1]) + '</b></div>'; }).join('') +
+    '<div class="rowline"><span>Total = harga jual</span><b>' + rp(beauty) + '</b></div>';
+  var total = parts.reduce(function(s, p){ return s + Math.max(p[1], 0); }, 0) || 1;
+  $('bar').innerHTML = parts.map(function(p){ return '<div style="width:' + (Math.max(p[1], 0) / total * 100) + '%;background:' + p[2] + '"></div>'; }).join('');
+  $('legend').innerHTML = parts.map(function(p){ return '<span><b style="background:' + p[2] + '"></b>' + p[3] + ' ' + rp(p[1]) + '</span>'; }).join('');
+  var rows = [5, 10, 15, 20, 25, 30, 40, 50].map(function(m){
+    var cc = calc(inp, m), bb = cantik(cc.harga), aa = atPrice(inp, bb);
+    return '<tr' + (m === inp.margin ? ' class="hl"' : '') + '><td>' + m + '%</td><td>' + rp(bb) + '</td><td>' + rp(aa.untung) + '</td></tr>';
+  }).join('');
+  $('tabel').innerHTML = rows;
+  var cek = num('cekHarga');
+  if (cek > 0) {
+    var a2 = atPrice(inp, cek);
+    var cls = a2.untung <= 0 ? 'bad' : (a2.marginAktual < 10 ? 'warn' : 'ok');
+    var kata = a2.untung <= 0 ? 'RUGI — jangan pasang harga segini.' : (a2.marginAktual < 10 ? 'Untung tapi tipis — sekali retur bisa minus.' : 'Aman — untung sehat.');
+    $('cekHasil').innerHTML = 'Di harga ' + rp(cek) + ': untung bersih <b class="' + cls + '">' + rp(a2.untung) + '/pcs</b> (margin ' + a2.marginAktual.toFixed(1).replace('.', ',') + '%).<br><span class="' + cls + '">' + kata + '</span>';
+  } else { $('cekHasil').innerHTML = ''; }
+}
+['nama','modal','packing','ongkir','lain','fee','aff','adsMode','adsVal','margin','cekHarga'].forEach(function(id){
+  $(id).addEventListener('input', function(){
+    if (id === 'fee' || id === 'aff') { presetAktif = PRESETS.length - 1; renderChips(); }
+    hitung();
+  });
+  $(id).addEventListener('change', hitung);
+});
+// === Salin ringkasan ===
+$('btnSalin').onclick = function(){
+  if (!lastCalc) return;
+  var L = lastCalc;
+  var teks = 'Hitungan jualan' + (L.inp.nama ? ' — ' + L.inp.nama : '') + '\n' +
+    'Modal total: ' + rp(L.at.biaya) + '\n' +
+    'Harga jual aman: ' + rp(L.beauty) + '\n' +
+    'Untung bersih: ' + rp(L.at.untung) + '/pcs (margin ' + L.at.marginAktual.toFixed(1).replace('.', ',') + '%)\n' +
+    'Harga impas: ' + rp(L.c.hargaMin) + '\n' +
+    '— dihitung pake Kalkulator Jualan';
+  function done(){ $('btnSalin').textContent = 'Tersalin ✓'; setTimeout(function(){ $('btnSalin').textContent = 'Salin Ringkasan Hasil'; }, 1600); }
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(teks).then(done).catch(function(){ fallback(); }); } else { fallback(); }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = teks; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e) { alert(teks); }
+    document.body.removeChild(ta);
+  }
+};
+// === Skenario (database lokal di HP) ===
+function loadScen(){ try { return JSON.parse(localStorage.getItem('kj_scenarios') || '[]'); } catch(e) { return []; } }
+function saveScen(list){ localStorage.setItem('kj_scenarios', JSON.stringify(list)); }
+function renderScen(){
+  var list = loadScen();
+  $('daftar').innerHTML = list.length ? '' : '<div style="color:var(--muted); font-size:14px">Belum ada skenario. Atur hitungan di atas, terus simpan.</div>';
+  list.forEach(function(s, i){
+    var div = document.createElement('div'); div.className = 'scen';
+    div.innerHTML = '<div><b>' + (s.nama || 'Tanpa nama') + '</b><small>' + PRESETS[s.preset].nama + ' — margin target ' + s.margin + '%</small></div>';
+    var acts = document.createElement('div'); acts.className = 'acts';
+    var bLoad = document.createElement('button'); bLoad.textContent = 'Muat';
+    bLoad.onclick = function(){
+      $('nama').value = s.nama || ''; presetAktif = s.preset || 0;
+      $('modal').value = s.modal; $('packing').value = s.packing; $('ongkir').value = s.ongkir; $('lain').value = s.lain || 0;
+      $('fee').value = s.fee + (s.admin || 0); $('aff').value = s.aff;
+      $('adsMode').value = s.adsMode; $('adsVal').value = s.adsVal; $('margin').value = s.margin;
+      renderChips(); hitung(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    var bDel = document.createElement('button'); bDel.textContent = 'Hapus'; bDel.className = 'ghost';
+    bDel.onclick = function(){ var l = loadScen(); l.splice(i, 1); saveScen(l); renderScen(); };
+    acts.appendChild(bLoad); acts.appendChild(bDel); div.appendChild(acts);
+    $('daftar').appendChild(div);
+  });
+}
+$('simpan').onclick = function(){
+  var existing = loadScen();
+  if (!KJ_PRO && existing.length >= KJ_BATAS_GRATIS) {
+    alert('Versi gratis cuma bisa simpan ' + KJ_BATAS_GRATIS + ' skenario. Aktifkan Pro buat simpan tanpa batas — Kode Mesin HP ini: ' + KJ_MESIN);
+    document.getElementById('kartuPro').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  var list = existing;
+  list.unshift(inputs());
+  saveScen(list); renderScen();
+  alert('Skenario tersimpan di HP ini.');
+};
+// === UI Aktivasi Pro ===
+function renderPro(){
+  $('kodeMesin').textContent = KJ_MESIN;
+  var badge = $('headerBadge');
+  if (KJ_PRO) {
+    $('proStatus').innerHTML = '<div class="ok" style="font-size:15.5px; font-weight:700">PRO AKTIF ✓ — semua fitur terbuka, simpan skenario tanpa batas.</div>';
+    $('proForm').style.display = 'none';
+    badge.textContent = 'PRO'; badge.className = 'badge pro';
+  } else {
+    $('proStatus').innerHTML = '<div style="color:var(--muted); font-size:14px">Status: <b style="color:var(--amber)">GRATIS</b> — upgrade Pro buat simpan skenario tanpa batas.</div>';
+    badge.textContent = 'GRATIS'; badge.className = 'badge';
+  }
+}
+$('btnAktivasi').onclick = function(){
+  var kode = $('inputAktivasi').value;
+  if (kjValidasi(KJ_MESIN, kode)) {
+    localStorage.setItem('kj_aktivasi', kjKodeAktivasi(KJ_MESIN));
+    KJ_PRO = true;
+    renderPro();
+    alert('Pro aktif! Makasih udah beli resmi. Semua fitur kebuka selamanya di HP ini.');
+  } else {
+    alert('Kode Aktivasi salah atau bukan buat HP ini. Cek lagi ke penjual ya.');
+  }
+};
+renderChips();
+renderPro();
+hitung(); renderScen();
+</script>
+</body>
+</html>
